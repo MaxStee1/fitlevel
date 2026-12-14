@@ -5,9 +5,82 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Muscle {
+  PECHO
+  HOMBROS
+  BICEPS
+  TRICEPS
+  ANTEBRAZO
+  TRAPECIO
+  DORSAL
+  LUMBAR
+  ABDOMEN
+  GLUTEOS
+  CUADRICEPS
+  ISQUIOS
+  GEMELOS
+}
+
+enum MuscleRole {
+  PRIMARY
+  SECONDARY
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  exercises    Exercise[]
+  entries      WorkoutEntry[]
+}
+
+model Exercise {
+  id             String           @id @default(uuid())
+  name           String
+  perSideDefault Boolean          @default(false)
+  ownerId        String?
+  owner          User?            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  muscles        ExerciseMuscle[]
+  entries        WorkoutEntry[]
+  createdAt      DateTime         @default(now())
+
+  @@unique([ownerId, name])
+}
+
+model ExerciseMuscle {
+  exerciseId String
+  muscle     Muscle
+  role       MuscleRole
+  exercise   Exercise   @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@id([exerciseId, muscle])
+}
+
+model WorkoutEntry {
+  id         String   @id @default(uuid())
+  userId     String
+  exerciseId String
+  date       DateTime @db.Date
+  sets       Int
+  reps       Int
+  weightKg   Float    @default(0)
+  perSide    Boolean  @default(false)
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@index([userId, date])
+  @@index([userId, exerciseId])
 }
