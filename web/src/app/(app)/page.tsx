@@ -1,28 +1,232 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+import { BodyMap } from '@/components/body-map';
+import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { LEVEL_COLORS, MUSCLE_LABELS, fmt, formatWeight } from '@/lib/types';
+import type {
+  Entry, Exercise, Muscle, MuscleStat, MusclesResponse, Overview,
+} from '@/lib/types';
 
-export default function Home() {
+const WEEKLY_GOAL = 4;
+const today = () => new Date().toLocaleDateString('sv');
+const shortDate = (d: string) =>
+  new Date(`${d}T00:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });
+
+const card = 'rounded-xl border border-zinc-800 p-4';
+
+export default function Dashboard() {
   const { user } = useAuth();
+  const [muscles, setMuscles] = useState<MusclesResponse | null>(null);
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [selected, setSelected] = useState<Muscle | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    Promise.all([
+      api<MusclesResponse>('/stats/muscles'),
+      api<Overview>(`/stats/overview?today=${today()}`),
+      api<Entry[]>('/entries'),
+      api<Exercise[]>('/exercises'),
+    ])
+      .then(([m, o, e, x]) => {
+        setMuscles(m);
+        setOverview(o);
+        setEntries(e);
+        setExercises(x);
+      })
+      .catch(() => setError('No se pudo cargar tu dashboard'));
+  }, []);
+
+  const byMuscle = useMemo(
+    () =>
+      muscles
+        ? (Object.fromEntries(muscles.muscles.map((s) => [s.muscle, s])) as Record<Muscle, MuscleStat>)
+        : null,
+    [muscles],
+  );
+
+  const contributions = useMemo(() => {
+    if (!selected) return [];
+    const byId = new Map(exercises.map((x) => [x.id, x]));
+    const acc = new Map<string, number>();
+    for (const e of entries) {
+      const ex = byId.get(e.exerciseId);
+      if (!ex) continue;
+      const f = ex.primary.includes(selected) ? 1 : ex.secondary.includes(selected) ? 0.5 : 0;
+      if (f) acc.set(e.exerciseName, (acc.get(e.exerciseName) ?? 0) + e.sets * f);
+    }
+    return [...acc.entries()].sort((a, b) => b[1] - a[1]);
+  }, [selected, entries, exercises]);
+
+  const toggleSelected = (m: Muscle) => setSelected((cur) => (cur === m ? null : m));
+
+  if (error) return <p className="text-red-300">{error}</p>;
+  if (!muscles || !overview || !byMuscle) return <p className="text-zinc-400">Cargando…</p>;
+
+  const sel = selected ? byMuscle[selected] : null;
+  const maxWeek = Math.max(1, ...overview.weeklySets.map((w) => w.sets));
+  const stats = [
+    { label: 'Esta semana', value: `${overview.thisWeekDays}/${WEEKLY_GOAL}`, hint: 'días entrenados' },
+    { label: 'Días totales', value: String(overview.totals.days), hint: 'entrenados' },
+    { label: 'Series', value: String(overview.totals.sets), hint: 'en total' },
+    { label: 'Volumen', value: overview.totals.volumeKg.toLocaleString('es-CL'), hint: 'kg levantados' },
+  ];
+
   return (
     <>
       <h1 className="text-2xl font-bold">Hola, {user?.name ?? user?.email}</h1>
-      <p className="mt-2 text-zinc-400">Aquí irá tu dashboard con el mapa muscular y tus niveles.</p>
-      <div className="mt-6 grid gap-3">
-        <Link
-          href="/registrar"
-          className="rounded-xl bg-emerald-600 px-4 py-3 text-center font-semibold hover:bg-emerald-500"
-        >
-          Registrar ejercicio
-        </Link>
-        <Link
-          href="/historial"
-          className="rounded-xl border border-zinc-700 px-4 py-3 text-center hover:bg-zinc-900"
-        >
-          Ver historial
-        </Link>
+
+      {overview.totals.sets === 0 && (
+        <p className="mt-3 rounded-lg bg-zinc-900 px-3 py-2 text-sm text-zinc-300">
+          Aún no hay datos.{' '}
+          <Link href="/registrar" className="text-emerald-400 hover:underline">
+            Registra tu primer ejercicio
+          </Link>{' '}
+          y verás cómo se colorean tus músculos.
+        </p>
+      )}
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {stats.map((s) => (
+          <div key={s.label} className={card}>
+            <p className="text-xs text-zinc-400">{s.label}</p>
+            <p className="text-2xl font-bold">{s.value}</p>
+            <p className="text-xs text-zinc-500">{s.hint}</p>
+          </div>
+        ))}
       </div>
+
+      <section className={`${card} mt-4`}>
+        <h2 className="font-semibold">Mapa muscular</h2>
+        <div className="mt-3">
+          <BodyMap stats={byMuscle} selected={selected} onSelect={toggleSelected} />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-300">
+          {muscles.levels.map((l) => (
+            <span key={l.key} className="flex items-center gap-1.5">
+              <i className="inline-block size-3 rounded-full" style={{ background: LEVEL_COLORS[l.key] }} />
+              {l.name}
+              {l.min > 0 && <span className="text-zinc-500">{l.min}+</span>}
+            </span>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-zinc-500">
+          Puntos = series efectivas: 1 por músculo principal y 0,5 por secundario.
+        </p>
+
+        <div className="mt-4 rounded-lg bg-zinc-900 p-3 text-sm">
+          {sel ? (
+            <>
+              <p>
+                <button
+                  onClick={() => setSelected(null)}
+                  aria-label="Quitar selección"
+                  className="float-right text-zinc-500 hover:text-zinc-200"
+                >
+                  ✕
+                </button>
+                <b>{MUSCLE_LABELS[sel.muscle]}</b>{' '}
+                <span
+                  className="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold text-zinc-950"
+                  style={{ background: LEVEL_COLORS[sel.key] }}
+                >
+                  {sel.name}
+                </span>
+              </p>
+              <p className="text-zinc-400">
+                {fmt(sel.points)} pts ·{' '}
+                {sel.nextLevel ? `faltan ${fmt(sel.pointsToNext)} para ${sel.nextLevel}` : 'nivel máximo'}
+              </p>
+              {contributions.length > 0 ? (
+                <ul className="mt-2 space-y-0.5">
+                  {contributions.map(([name, pts]) => (
+                    <li key={name}>
+                      {name} <span className="text-zinc-500">· {fmt(pts)} pts</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-zinc-500">Aún sin ejercicios para este músculo.</p>
+              )}
+            </>
+          ) : (
+            <p className="text-zinc-400">Toca un músculo para ver su detalle.</p>
+          )}
+        </div>
+      </section>
+
+      <section className={`${card} mt-4`}>
+        <h2 className="font-semibold">Nivel por músculo</h2>
+        <ul className="mt-2">
+          {muscles.muscles.map((s) => (
+            <li key={s.muscle}>
+              <button
+                onClick={() => toggleSelected(s.muscle)}
+                className="grid w-full grid-cols-[14px_1fr_auto] items-center gap-x-2 gap-y-1 border-b border-zinc-800 py-2 text-left text-sm"
+              >
+                <i className="size-3 rounded-full" style={{ background: LEVEL_COLORS[s.key] }} />
+                <b>{MUSCLE_LABELS[s.muscle]}</b>
+                <span className="text-zinc-400">
+                  {s.name} · {fmt(s.points)} pts
+                </span>
+                <span className="col-span-3 h-1.5 overflow-hidden rounded bg-zinc-800">
+                  <span
+                    className="block h-full"
+                    style={{ width: `${s.progress * 100}%`, background: LEVEL_COLORS[s.key] }}
+                  />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={`${card} mt-4`}>
+        <h2 className="font-semibold">Series por semana</h2>
+        <div className="mt-3 flex h-32 items-end gap-2">
+          {overview.weeklySets.map((w) => (
+            <div
+              key={w.weekStart}
+              className="flex flex-1 flex-col items-center justify-end text-xs text-zinc-500"
+            >
+              <span>{w.sets}</span>
+              <div
+                className="w-full rounded-t bg-blue-500"
+                style={{ height: `${(w.sets / maxWeek) * 80}px`, minHeight: 2 }}
+              />
+              <span className="mt-1">{shortDate(w.weekStart)}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${card} mt-4`}>
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">Últimos registros</h2>
+          <Link href="/historial" className="text-sm text-emerald-400 hover:underline">
+            Ver todo
+          </Link>
+        </div>
+        {entries.length === 0 ? (
+          <p className="mt-2 text-sm text-zinc-500">Sin registros todavía.</p>
+        ) : (
+          <ul className="mt-2">
+            {entries.slice(0, 5).map((e) => (
+              <li key={e.id} className="border-b border-zinc-800 py-2 text-sm last:border-0">
+                <b>{e.exerciseName}</b>
+                <p className="text-zinc-400">
+                  {shortDate(e.date)} · {e.sets}×{e.reps} · {formatWeight(e)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </>
   );
 }
