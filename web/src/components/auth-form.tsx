@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { WakeNotice } from '@/components/wake-notice';
 
 const input =
   'mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 outline-none focus:border-emerald-500';
@@ -84,6 +85,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         >
           {busy ? 'Un momento…' : isRegister ? 'Crear cuenta' : 'Entrar'}
         </button>
+
+        {(loading || busy) && <WakeNotice key={busy ? 'busy' : 'load'} />}
+        
       </form>
 
       <p className="mt-6 text-center text-sm text-zinc-400">

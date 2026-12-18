@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useAuth } from '@/lib/auth';
+import { WakeNotice } from '@/components/wake-notice';
 
 const items = [
   { href: '/', label: 'Inicio' },
@@ -22,9 +23,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [loading, user, router]);
 
   if (loading || !user) {
-    return <main className="grid min-h-screen place-items-center text-zinc-400">Cargando…</main>;
+    return (
+      <main className="grid min-h-screen place-items-center px-4 text-center text-zinc-400">
+        <div>
+          Cargando…
+          <WakeNotice />
+        </div>
+      </main>
+    );
   }
-
+  
   return (
     <>
       <header className="mx-auto flex max-w-2xl items-center justify-between px-4 pt-4">
