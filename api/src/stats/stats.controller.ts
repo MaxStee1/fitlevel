@@ -18,4 +18,9 @@ export class StatsController {
   overview(@Req() req: AuthedRequest, @Query() q: OverviewQueryDto) {
     return this.stats.overview(req.user!.id, q.today);
   }
+
+  @Get('exercises')
+  exercises(@Req() req: AuthedRequest) {
+    return this.stats.exercises(req.user!.id);
+  }
 }

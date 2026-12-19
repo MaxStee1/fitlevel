@@ -81,4 +81,104 @@ export class StatsService {
       }),
     };
   }
+
+  async exercises(userId: string) {
+    const rows = await this.prisma.workoutEntry.findMany({
+      where: { userId },
+      select: {
+        exerciseId: true,
+        date: true,
+        sets: true,
+        reps: true,
+        weightKg: true,
+        perSide: true,
+        exercise: { select: { name: true } },
+      },
+      orderBy: [{ date: 'asc' }, { createdAt: 'asc' }],
+    });
+
+    type Day = {
+      date: string;
+      weightKg: number;
+      reps: number;
+      sets: number;
+      volumeKg: number;
+    };
+    type Acc = {
+      exerciseId: string;
+      name: string;
+      totalSets: number;
+      bestWeightKg: number;
+      bestReps: number;
+      bestVolumeKg: number;
+      perSide: boolean;
+      days: Map<string, Day>;
+    };
+
+    const map = new Map<string, Acc>();
+    for (const r of rows) {
+      const date = iso(r.date);
+      const volume = r.sets * r.reps * r.weightKg * (r.perSide ? 2 : 1);
+      let e = map.get(r.exerciseId);
+      if (!e) {
+        e = {
+          exerciseId: r.exerciseId,
+          name: r.exercise.name,
+          totalSets: 0,
+          bestWeightKg: 0,
+          bestReps: 0,
+          bestVolumeKg: 0,
+          perSide: r.perSide,
+          days: new Map(),
+        };
+        map.set(r.exerciseId, e);
+      }
+      e.totalSets += r.sets;
+      e.bestWeightKg = Math.max(e.bestWeightKg, r.weightKg);
+      e.bestReps = Math.max(e.bestReps, r.reps);
+      e.bestVolumeKg = Math.max(e.bestVolumeKg, volume);
+      e.perSide = r.perSide;
+
+      const d = e.days.get(date) ?? {
+        date,
+        weightKg: 0,
+        reps: 0,
+        sets: 0,
+        volumeKg: 0,
+      };
+      d.weightKg = Math.max(d.weightKg, r.weightKg);
+      d.reps = Math.max(d.reps, r.reps);
+      d.sets += r.sets;
+      d.volumeKg += volume;
+      e.days.set(date, d);
+    }
+
+    return [...map.values()]
+      .map((e) => {
+        const days = [...e.days.values()].map((d) => ({
+          ...d,
+          volumeKg: Math.round(d.volumeKg),
+        }));
+        const first = days[0];
+        const last = days[days.length - 1];
+        return {
+          exerciseId: e.exerciseId,
+          name: e.name,
+          sessions: days.length,
+          totalSets: e.totalSets,
+          bestWeightKg: e.bestWeightKg,
+          bestReps: e.bestReps,
+          bestVolumeKg: Math.round(e.bestVolumeKg),
+          perSide: e.perSide,
+          firstDate: first.date,
+          lastDate: last.date,
+          weightChangeKg: Number((last.weightKg - first.weightKg).toFixed(1)),
+          history: days.slice(-30),
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.lastDate.localeCompare(a.lastDate) || a.name.localeCompare(b.name),
+      );
+  }
 }
