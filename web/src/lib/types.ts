@@ -71,3 +71,29 @@ export type Overview = {
 };
 
 export const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+export type ExerciseDay = {
+  date: string;
+  weightKg: number;
+  reps: number;
+  sets: number;
+  volumeKg: number;
+};
+
+export type ExerciseStat = {
+  exerciseId: string;
+  name: string;
+  sessions: number;
+  totalSets: number;
+  bestWeightKg: number;
+  bestReps: number;
+  bestVolumeKg: number;
+  perSide: boolean;
+  firstDate: string;
+  lastDate: string;
+  weightChangeKg: number;
+  history: ExerciseDay[];
+};
+
+export const shortDate = (d: string) =>
+  new Date(`${d}T00:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });

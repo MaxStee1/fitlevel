@@ -11,6 +11,7 @@ const items = [
   { href: '/', label: 'Inicio' },
   { href: '/registrar', label: 'Registrar' },
   { href: '/historial', label: 'Historial' },
+  { href: '/progreso', label: 'Progreso' },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
