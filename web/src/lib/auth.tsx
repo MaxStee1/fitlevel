@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     async function load() {
-      for (let attempt = 0; attempt < 12; attempt++) {
+      for (let attempt = 0; attempt < 24; attempt++) {
         try {
           const u = await api<User>('/auth/me');
           if (!cancelled) setUser(u);
@@ -32,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (err) {
           // Solo un 401 significa "sin sesión". Otros errores: el servidor puede estar despertando.
           const noSession = err instanceof ApiError && err.status === 401;
-          if (noSession || attempt === 11) {
+          if (noSession || attempt === 23) {
             if (!cancelled) setUser(null);
             break;
           }

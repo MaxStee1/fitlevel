@@ -22,6 +22,9 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     let message: string = data?.message ?? 'Ocurrió un error';
     if (res.status === 400) message = 'Revisa los datos ingresados';
     if (res.status === 429) message = 'Demasiados intentos, espera un minuto';
+    if (res.status >= 502 && res.status <= 504) {
+      message = 'El servidor está despertando. Espera unos segundos e inténtalo de nuevo';
+    }
     throw new ApiError(res.status, message);
   }
   return data as T;
