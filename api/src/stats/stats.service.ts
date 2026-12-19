@@ -19,31 +19,71 @@ const mondayOf = (s: string) => {
 export class StatsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async muscles(userId: string) {
-    const sums = await this.prisma.workoutEntry.groupBy({
-      by: ['exerciseId'],
-      where: { userId },
-      _sum: { sets: true },
-    });
+  async muscles(userId: string, todayParam?: string) {
+    const today = todayParam ?? iso(new Date());
+    const from = new Date(`${addDays(today, -6)}T00:00:00Z`);
+
+    const [sums, recent] = await Promise.all([
+      this.prisma.workoutEntry.groupBy({
+        by: ['exerciseId'],
+        where: { userId },
+        _sum: { sets: true },
+        _max: { date: true },
+      }),
+      this.prisma.workoutEntry.groupBy({
+        by: ['exerciseId'],
+        where: { userId, date: { gte: from } },
+        _sum: { sets: true },
+      }),
+    ]);
     const links = sums.length
       ? await this.prisma.exerciseMuscle.findMany({
           where: { exerciseId: { in: sums.map((s) => s.exerciseId) } },
         })
       : [];
+
     const sets = new Map(sums.map((s) => [s.exerciseId, s._sum.sets ?? 0]));
+    const lastDate = new Map(
+      sums.map((s) => [s.exerciseId, s._max.date ? iso(s._max.date) : null]),
+    );
+    const recentSets = new Map(
+      recent.map((s) => [s.exerciseId, s._sum.sets ?? 0]),
+    );
+
     const points = Object.fromEntries(MUSCLES.map((m) => [m, 0])) as Record<
       Muscle,
       number
     >;
+    const week = Object.fromEntries(MUSCLES.map((m) => [m, 0])) as Record<
+      Muscle,
+      number
+    >;
+    const last = Object.fromEntries(MUSCLES.map((m) => [m, null])) as Record<
+      Muscle,
+      string | null
+    >;
+
     for (const l of links) {
-      points[l.muscle] +=
-        (sets.get(l.exerciseId) ?? 0) * (l.role === 'PRIMARY' ? 1 : 0.5);
+      const weight = l.role === 'PRIMARY' ? 1 : 0.5;
+      points[l.muscle] += (sets.get(l.exerciseId) ?? 0) * weight;
+      week[l.muscle] += (recentSets.get(l.exerciseId) ?? 0) * weight;
+      const d = lastDate.get(l.exerciseId) ?? null;
+      const cur = last[l.muscle];
+      if (d && (!cur || d > cur)) last[l.muscle] = d;
     }
+
+    const daysBetween = (a: string, b: string) =>
+      Math.round((Date.parse(a) - Date.parse(b)) / 86_400_000);
+
     const muscles = MUSCLES.map((m) => ({
       muscle: m,
       points: points[m],
+      weekPoints: week[m],
+      lastTrained: last[m],
+      daysSince: last[m] ? daysBetween(today, last[m]) : null,
       ...levelFor(points[m]),
     })).sort((a, b) => b.points - a.points);
+
     return { levels: LEVELS, muscles };
   }
 

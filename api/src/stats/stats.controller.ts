@@ -10,8 +10,8 @@ export class StatsController {
   constructor(private readonly stats: StatsService) {}
 
   @Get('muscles')
-  muscles(@Req() req: AuthedRequest) {
-    return this.stats.muscles(req.user!.id);
+  muscles(@Req() req: AuthedRequest, @Query() q: OverviewQueryDto) {
+    return this.stats.muscles(req.user!.id, q.today);
   }
 
   @Get('overview')
