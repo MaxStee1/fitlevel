@@ -6,6 +6,7 @@ import { LineChart } from '@/components/line-chart';
 import { api } from '@/lib/api';
 import { fmt, shortDate } from '@/lib/types';
 import type { ExerciseDay, ExerciseStat } from '@/lib/types';
+import { MusclesTab } from '@/components/muscles-tab';
 
 type Metric = 'weight' | 'reps' | 'volume';
 const LABEL: Record<Metric, string> = { weight: 'Peso', reps: 'Repeticiones', volume: 'Volumen' };
@@ -99,7 +100,7 @@ function ExerciseCard({ s }: { s: ExerciseStat }) {
   );
 }
 
-export default function ProgresoPage() {
+function ExercisesTab() {
   const [stats, setStats] = useState<ExerciseStat[] | null>(null);
   const [error, setError] = useState('');
   const [q, setQ] = useState('');
@@ -120,8 +121,6 @@ export default function ProgresoPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Progreso</h1>
-
       {stats.length === 0 ? (
         <p className="mt-4 text-zinc-400">
           Aún no hay datos.{' '}
@@ -150,6 +149,32 @@ export default function ProgresoPage() {
           )}
         </>
       )}
+    </>
+  );
+}
+
+export default function ProgresoPage() {
+  const [tab, setTab] = useState<'ejercicios' | 'musculos'>('ejercicios');
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Progreso</h1>
+      <div role="tablist" className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-zinc-900 p-1">
+        {(['ejercicios', 'musculos'] as const).map((t) => (
+          <button
+            key={t}
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={`rounded-md py-2 text-sm font-medium ${
+              tab === t ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+            }`}
+          >
+            {t === 'ejercicios' ? 'Ejercicios' : 'Músculos'}
+          </button>
+        ))}
+      </div>
+      <div>{tab === 'ejercicios' ? <ExercisesTab /> : <MusclesTab />}</div>
     </>
   );
 }

@@ -54,6 +54,9 @@ export type Level = { index: number; key: string; name: string; min: number };
 export type MuscleStat = {
   muscle: Muscle;
   points: number;
+  weekPoints: number;
+  lastTrained: string | null;
+  daysSince: number | null;
   level: number;
   key: string;
   name: string;
