@@ -21,6 +21,10 @@ export class RegisterDto {
   @MaxLength(128)
   password!: string;
 
+  @IsString()
+  @MaxLength(100)
+  inviteCode!: string;
+
   @IsOptional()
   @IsString()
   @MaxLength(50)

@@ -2,11 +2,14 @@ import {
   ConflictException,
   Injectable,
   UnauthorizedException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { ConfigService } from '@nestjs/config';
 
 type PublicUser = { id: string; email: string; name: string | null };
 
@@ -20,6 +23,7 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly config: ConfigService,
   ) {}
 
   private toPublic(u: PublicUser): PublicUser {
@@ -30,7 +34,18 @@ export class AuthService {
     return this.jwt.signAsync({ sub: u.id, email: u.email });
   }
 
+  private checkInvite(code: string) {
+    const expected = this.config.get<string>('INVITE_CODE');
+    if (!expected)
+      throw new ForbiddenException('El registro está cerrado por ahora');
+    const digest = (s: string) => createHash('sha256').update(s).digest();
+    if (!timingSafeEqual(digest(code), digest(expected))) {
+      throw new ForbiddenException('Código de invitación incorrecto');
+    }
+  }
+
   async register(dto: RegisterDto) {
+    this.checkInvite(dto.inviteCode);
     const passwordHash = await argon2.hash(dto.password);
     try {
       const user = await this.prisma.user.create({

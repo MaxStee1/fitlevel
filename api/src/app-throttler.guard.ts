@@ -6,9 +6,15 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 @Injectable()
 export class AppThrottlerGuard extends ThrottlerGuard {
   protected async getTracker(req: Record<string, any>): Promise<string> {
+    const url: string = req.originalUrl ?? '';
+    // Todos los registros comparten un único contador: frena la búsqueda del código
+    if (/^\/auth\/register/.test(url)) return 'auth:register';
     const email = req.body?.email;
-    const isAuth = /^\/auth\/(login|register)/.test(req.originalUrl ?? '');
-    if (isAuth && typeof email === 'string' && email.length <= 254) {
+    if (
+      /^\/auth\/login/.test(url) &&
+      typeof email === 'string' &&
+      email.length <= 254
+    ) {
       return `auth:${email.trim().toLowerCase()}`;
     }
     return req.ip;
