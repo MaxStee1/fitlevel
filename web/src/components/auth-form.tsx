@@ -28,10 +28,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     const email = String(f.get('email') ?? '');
     const password = String(f.get('password') ?? '');
     const name = String(f.get('name') ?? '').trim();
+    const inviteCode = String(f.get('inviteCode') ?? '').trim();
     setError('');
     setBusy(true);
     try {
-      if (isRegister) await register(email, password, name || undefined);
+      if (isRegister) await register(email, password, inviteCode, name || undefined);
       else await login(email, password);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'No se pudo conectar con el servidor');
@@ -68,6 +69,20 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
             className={input}
           />
         </label>
+        {isRegister && (
+          <label className="block text-sm">
+            <span className="text-zinc-400">Código de invitación</span>
+            <input
+              name="inviteCode"
+              required
+              maxLength={100}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              className={input}
+            />
+          </label>
+        )}
         {isRegister && (
           <p className="text-xs text-zinc-500">
             Mínimo 10 caracteres. Guardamos tu correo, tu nombre (si lo indicas) y tus registros de

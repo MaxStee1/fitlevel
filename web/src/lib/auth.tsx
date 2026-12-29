@@ -10,7 +10,7 @@ type AuthContextValue = {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, name?: string) => Promise<void>;
+  register: (email: string, password: string, inviteCode: string, name?: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -52,9 +52,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await api<User>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }));
   }, []);
 
-  const register = useCallback(async (email: string, password: string, name?: string) => {
-    setUser(await api<User>('/auth/register', { method: 'POST', body: JSON.stringify({ email, password, name }) }));
-  }, []);
+  const register = useCallback(
+    async (email: string, password: string, inviteCode: string, name?: string) => {
+      setUser(
+        await api<User>('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ email, password, inviteCode, name }),
+        }),
+      );
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
     await api('/auth/logout', { method: 'POST' });
