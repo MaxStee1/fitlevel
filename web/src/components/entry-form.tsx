@@ -7,7 +7,7 @@ import { MUSCLE_LABELS } from '@/lib/types';
 import type { Entry, Exercise } from '@/lib/types';
 
 const field =
-  'mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 outline-none focus:border-emerald-500';
+  'mt-1 w-full rounded-lg border border-input bg-card px-3 py-2 outline-none focus:border-primary';
 const today = () => new Date().toLocaleDateString('sv');
 
 type Props = {
@@ -64,7 +64,7 @@ export function EntryForm({ exercises, entry, initialExerciseId, onSaved, onCanc
     }
   }
 
-  const label = 'block text-sm text-zinc-400';
+  const label = 'block text-sm text-muted-foreground';
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
@@ -97,9 +97,9 @@ export function EntryForm({ exercises, entry, initialExerciseId, onSaved, onCanc
       </div>
 
       {exercise && (
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-muted-foreground">
           Trabaja:{' '}
-          <span className="text-zinc-200">{exercise.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}</span>
+          <span className="text-foreground">{exercise.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}</span>
           {exercise.secondary.length > 0 && (
             <> · secundarios: {exercise.secondary.map((m) => MUSCLE_LABELS[m]).join(', ')}</>
           )}
@@ -125,7 +125,7 @@ export function EntryForm({ exercises, entry, initialExerciseId, onSaved, onCanc
       </div>
 
       <fieldset>
-        <legend className="text-sm text-zinc-400">El peso que ingresas es…</legend>
+        <legend className="text-sm text-muted-foreground">El peso que ingresas es…</legend>
         <div className="mt-1 grid grid-cols-2 gap-2">
           {[
             { value: true, text: 'Por brazo / mancuerna' },
@@ -138,15 +138,15 @@ export function EntryForm({ exercises, entry, initialExerciseId, onSaved, onCanc
               onClick={() => setPerSide(o.value)}
               className={`rounded-lg border px-3 py-2 text-sm ${
                 perSide === o.value
-                  ? 'border-emerald-500 bg-emerald-950 text-emerald-300'
-                  : 'border-zinc-700 text-zinc-300 hover:bg-zinc-900'
+                  ? 'border-primary bg-primary/15 text-primary'
+                  : 'border-input text-foreground/80 hover:bg-muted'
               }`}
             >
               {o.text}
             </button>
           ))}
         </div>
-        <p className="mt-1 text-xs text-zinc-500">
+        <p className="mt-1 text-xs text-muted-foreground/70">
           Con “por brazo” el volumen cuenta ×2. Pon 0 kg si no usas peso.
         </p>
       </fieldset>
@@ -157,7 +157,7 @@ export function EntryForm({ exercises, entry, initialExerciseId, onSaved, onCanc
       </label>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p role="alert" className="rounded-lg bg-destructive/15 px-3 py-2 text-sm text-destructive">
           {error}
         </p>
       )}
@@ -165,7 +165,7 @@ export function EntryForm({ exercises, entry, initialExerciseId, onSaved, onCanc
       <div className="flex gap-2">
         <button
           disabled={busy || !exerciseId}
-          className="flex-1 rounded-lg bg-emerald-600 py-2.5 font-semibold hover:bg-emerald-500 disabled:opacity-60"
+          className="flex-1 rounded-lg bg-primary text-primary-foreground py-2.5 font-semibold hover:bg-primary/90 disabled:opacity-60"
         >
           {busy ? 'Guardando…' : entry ? 'Guardar cambios' : 'Guardar ejercicio'}
         </button>
@@ -173,7 +173,7 @@ export function EntryForm({ exercises, entry, initialExerciseId, onSaved, onCanc
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-zinc-700 px-4 py-2.5 hover:bg-zinc-900"
+            className="rounded-lg border border-input px-4 py-2.5 hover:bg-muted"
           >
             Cancelar
           </button>

@@ -15,7 +15,7 @@ const today = () => new Date().toLocaleDateString('sv');
 const shortDate = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });
 
-const card = 'rounded-xl border border-zinc-800 p-4';
+const card = 'rounded-xl border border-border bg-card p-4';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -65,8 +65,8 @@ export default function Dashboard() {
 
   const toggleSelected = (m: Muscle) => setSelected((cur) => (cur === m ? null : m));
 
-  if (error) return <p className="text-red-300">{error}</p>;
-  if (!muscles || !overview || !byMuscle) return <p className="text-zinc-400">Cargando…</p>;
+  if (error) return <p className="text-destructive">{error}</p>;
+  if (!muscles || !overview || !byMuscle) return <p className="text-muted-foreground">Cargando…</p>;
 
   const sel = selected ? byMuscle[selected] : null;
   const maxWeek = Math.max(1, ...overview.weeklySets.map((w) => w.sets));
@@ -79,12 +79,12 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Hola, {user?.name ?? user?.email}</h1>
+      <h1 className="text-3xl font-semibold uppercase">Hola, {user?.name ?? user?.email}</h1>
 
       {overview.totals.sets === 0 && (
-        <p className="mt-3 rounded-lg bg-zinc-900 px-3 py-2 text-sm text-zinc-300">
+        <p className="mt-3 rounded-lg bg-card px-3 py-2 text-sm text-foreground/80">
           Aún no hay datos.{' '}
-          <Link href="/registrar" className="text-emerald-400 hover:underline">
+          <Link href="/registrar" className="text-primary hover:underline">
             Registra tu primer ejercicio
           </Link>{' '}
           y verás cómo se colorean tus músculos.
@@ -94,9 +94,9 @@ export default function Dashboard() {
       <div className="mt-4 grid grid-cols-2 gap-3">
         {stats.map((s) => (
           <div key={s.label} className={card}>
-            <p className="text-xs text-zinc-400">{s.label}</p>
-            <p className="text-2xl font-bold">{s.value}</p>
-            <p className="text-xs text-zinc-500">{s.hint}</p>
+            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="font-heading text-4xl font-semibold">{s.value}</p>
+            <p className="text-xs text-muted-foreground/70">{s.hint}</p>
           </div>
         ))}
       </div>
@@ -106,39 +106,39 @@ export default function Dashboard() {
         <div className="mt-3">
           <BodyMap stats={byMuscle} selected={selected} onSelect={toggleSelected} />
         </div>
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-300">
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/80">
           {muscles.levels.map((l) => (
             <span key={l.key} className="flex items-center gap-1.5">
               <i className="inline-block size-3 rounded-full" style={{ background: LEVEL_COLORS[l.key] }} />
               {l.name}
-              {l.min > 0 && <span className="text-zinc-500">{l.min}+</span>}
+              {l.min > 0 && <span className="text-muted-foreground/70">{l.min}+</span>}
             </span>
           ))}
         </div>
-        <p className="mt-2 text-xs text-zinc-500">
+        <p className="mt-2 text-xs text-muted-foreground/70">
           Puntos = series efectivas: 1 por músculo principal y 0,5 por secundario.
         </p>
 
-        <div className="mt-4 rounded-lg bg-zinc-900 p-3 text-sm">
+        <div className="mt-4 rounded-lg bg-muted p-3 text-sm">
           {sel ? (
             <>
               <p>
                 <button
                   onClick={() => setSelected(null)}
                   aria-label="Quitar selección"
-                  className="float-right text-zinc-500 hover:text-zinc-200"
+                  className="float-right text-muted-foreground/70 hover:text-foreground"
                 >
                   ✕
                 </button>
                 <b>{MUSCLE_LABELS[sel.muscle]}</b>{' '}
                 <span
-                  className="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold text-zinc-950"
+                  className="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold text-background"
                   style={{ background: LEVEL_COLORS[sel.key] }}
                 >
                   {sel.name}
                 </span>
               </p>
-              <p className="text-zinc-400">
+              <p className="text-muted-foreground">
                 {fmt(sel.points)} pts ·{' '}
                 {sel.nextLevel ? `faltan ${fmt(sel.pointsToNext)} para ${sel.nextLevel}` : 'nivel máximo'}
               </p>
@@ -146,16 +146,16 @@ export default function Dashboard() {
                 <ul className="mt-2 space-y-0.5">
                   {contributions.map(([name, pts]) => (
                     <li key={name}>
-                      {name} <span className="text-zinc-500">· {fmt(pts)} pts</span>
+                      {name} <span className="text-muted-foreground/70">· {fmt(pts)} pts</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-zinc-500">Aún sin ejercicios para este músculo.</p>
+                <p className="mt-2 text-muted-foreground/70">Aún sin ejercicios para este músculo.</p>
               )}
             </>
           ) : (
-            <p className="text-zinc-400">Toca un músculo para ver su detalle.</p>
+            <p className="text-muted-foreground">Toca un músculo para ver su detalle.</p>
           )}
         </div>
       </section>
@@ -167,14 +167,14 @@ export default function Dashboard() {
             <li key={s.muscle}>
               <button
                 onClick={() => toggleSelected(s.muscle)}
-                className="grid w-full grid-cols-[14px_1fr_auto] items-center gap-x-2 gap-y-1 border-b border-zinc-800 py-2 text-left text-sm"
+                className="grid w-full grid-cols-[14px_1fr_auto] items-center gap-x-2 gap-y-1 border-b border-border py-2 text-left text-sm"
               >
                 <i className="size-3 rounded-full" style={{ background: LEVEL_COLORS[s.key] }} />
                 <b>{MUSCLE_LABELS[s.muscle]}</b>
-                <span className="text-zinc-400">
+                <span className="text-muted-foreground">
                   {s.name} · {fmt(s.points)} pts
                 </span>
-                <span className="col-span-3 h-1.5 overflow-hidden rounded bg-zinc-800">
+                <span className="col-span-3 h-1.5 overflow-hidden rounded bg-accent">
                   <span
                     className="block h-full"
                     style={{ width: `${s.progress * 100}%`, background: LEVEL_COLORS[s.key] }}
@@ -192,11 +192,11 @@ export default function Dashboard() {
           {overview.weeklySets.map((w) => (
             <div
               key={w.weekStart}
-              className="flex flex-1 flex-col items-center justify-end text-xs text-zinc-500"
+              className="flex flex-1 flex-col items-center justify-end text-xs text-muted-foreground/70"
             >
               <span>{w.sets}</span>
               <div
-                className="w-full rounded-t bg-blue-500"
+                className="w-full rounded-t bg-level-2"
                 style={{ height: `${(w.sets / maxWeek) * 80}px`, minHeight: 2 }}
               />
               <span className="mt-1">{shortDate(w.weekStart)}</span>
@@ -208,18 +208,18 @@ export default function Dashboard() {
       <section className={`${card} mt-4`}>
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Últimos registros</h2>
-          <Link href="/historial" className="text-sm text-emerald-400 hover:underline">
+          <Link href="/historial" className="text-sm text-primary hover:underline">
             Ver todo
           </Link>
         </div>
         {entries.length === 0 ? (
-          <p className="mt-2 text-sm text-zinc-500">Sin registros todavía.</p>
+          <p className="mt-2 text-sm text-muted-foreground/70">Sin registros todavía.</p>
         ) : (
           <ul className="mt-2">
             {entries.slice(0, 5).map((e) => (
-              <li key={e.id} className="border-b border-zinc-800 py-2 text-sm last:border-0">
+              <li key={e.id} className="border-b border-border py-2 text-sm last:border-0">
                 <b>{e.exerciseName}</b>
-                <p className="text-zinc-400">
+                <p className="text-muted-foreground">
                   {shortDate(e.date)} · {e.sets}×{e.reps} · {formatWeight(e)}
                 </p>
               </li>

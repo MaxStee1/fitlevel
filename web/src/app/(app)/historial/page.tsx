@@ -40,8 +40,8 @@ export default function HistorialPage() {
     }
   }
 
-  if (error && !entries) return <p className="text-red-300">{error}</p>;
-  if (!entries) return <p className="text-zinc-400">Cargando…</p>;
+  if (error && !entries) return <p className="text-destructive">{error}</p>;
+  if (!entries) return <p className="text-muted-foreground">Cargando…</p>;
 
   const visible = entries.filter((e) => !filter || e.exerciseId === filter);
   const groups = visible.reduce<Record<string, Entry[]>>((acc, e) => {
@@ -53,14 +53,14 @@ export default function HistorialPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Historial</h1>
+      <h1 className="text-3xl font-semibold uppercase">Historial</h1>
 
-      {error && <p className="mt-3 rounded-lg bg-red-950 px-3 py-2 text-sm text-red-300">{error}</p>}
+      {error && <p className="mt-3 rounded-lg bg-destructive/15 px-3 py-2 text-sm text-destructive">{error}</p>}
 
       {entries.length === 0 ? (
-        <p className="mt-4 text-zinc-400">
+        <p className="mt-4 text-muted-foreground">
           Aún no tienes registros.{' '}
-          <Link href="/registrar" className="text-emerald-400 hover:underline">
+          <Link href="/registrar" className="text-primary hover:underline">
             Registra tu primer ejercicio
           </Link>
           .
@@ -70,7 +70,7 @@ export default function HistorialPage() {
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            className="mt-4 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2"
+            className="mt-4 w-full rounded-lg border border-input bg-card px-3 py-2"
             aria-label="Filtrar por ejercicio"
           >
             <option value="">Todos los ejercicios</option>
@@ -84,10 +84,10 @@ export default function HistorialPage() {
           <div className="mt-6 space-y-6">
             {dates.map((d) => (
               <section key={d}>
-                <h2 className="text-sm font-semibold capitalize text-zinc-400">{dayLabel(d)}</h2>
+                <h2 className="text-sm font-semibold capitalize text-muted-foreground">{dayLabel(d)}</h2>
                 <ul className="mt-2 space-y-2">
                   {groups[d].map((e) => (
-                    <li key={e.id} className="rounded-xl border border-zinc-800 p-3">
+                    <li key={e.id} className="rounded-xl border border-border bg-card p-3">
                       {editing === e.id ? (
                         <EntryForm
                           exercises={exercises}
@@ -106,16 +106,16 @@ export default function HistorialPage() {
                         <div className="flex items-start justify-between gap-3">
                           <div>
                             <p className="font-medium">{e.exerciseName}</p>
-                            <p className="text-sm text-zinc-400">
+                            <p className="text-sm text-muted-foreground">
                               {e.sets}×{e.reps} · {formatWeight(e)}
                             </p>
-                            {e.note && <p className="mt-1 text-xs text-zinc-500">{e.note}</p>}
+                            {e.note && <p className="mt-1 text-xs text-muted-foreground/70">{e.note}</p>}
                           </div>
                           <div className="flex shrink-0 gap-3 text-sm">
-                            <button onClick={() => setEditing(e.id)} className="text-emerald-400 hover:underline">
+                            <button onClick={() => setEditing(e.id)} className="text-primary hover:underline">
                               Editar
                             </button>
-                            <button onClick={() => remove(e)} className="text-red-400 hover:underline">
+                            <button onClick={() => remove(e)} className="text-destructive hover:underline">
                               Eliminar
                             </button>
                           </div>

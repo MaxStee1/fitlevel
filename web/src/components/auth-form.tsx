@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { WakeNotice } from '@/components/wake-notice';
 
 const input =
-  'mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 outline-none focus:border-emerald-500';
+  'mt-1 w-full rounded-lg border border-input bg-card px-3 py-2 outline-none focus:border-primary';
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { user, loading, login, register } = useAuth();
@@ -43,22 +43,22 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="text-2xl font-bold">FitLevel</h1>
-      <p className="mt-1 text-sm text-zinc-400">{isRegister ? 'Crea tu cuenta' : 'Inicia sesión'}</p>
+      <h1 className="text-3xl font-semibold uppercase">FitLevel</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{isRegister ? 'Crea tu cuenta' : 'Inicia sesión'}</p>
 
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         {isRegister && (
           <label className="block text-sm">
-            <span className="text-zinc-400">Nombre (opcional)</span>
+            <span className="text-muted-foreground">Nombre (opcional)</span>
             <input name="name" maxLength={50} autoComplete="name" className={input} />
           </label>
         )}
         <label className="block text-sm">
-          <span className="text-zinc-400">Correo</span>
+          <span className="text-muted-foreground">Correo</span>
           <input name="email" type="email" required maxLength={254} autoComplete="email" className={input} />
         </label>
         <label className="block text-sm">
-          <span className="text-zinc-400">Contraseña</span>
+          <span className="text-muted-foreground">Contraseña</span>
           <input
             name="password"
             type="password"
@@ -71,7 +71,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         </label>
         {isRegister && (
           <label className="block text-sm">
-            <span className="text-zinc-400">Código de invitación</span>
+            <span className="text-muted-foreground">Código de invitación</span>
             <input
               name="inviteCode"
               required
@@ -84,19 +84,19 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           </label>
         )}
         {isRegister && (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted-foreground/70">
             Mínimo 10 caracteres. Guardamos tu correo, tu nombre (si lo indicas) y tus registros de
             entrenamiento. Tu contraseña se guarda cifrada.
           </p>
         )}
         {error && (
-          <p role="alert" className="rounded-lg bg-red-950 px-3 py-2 text-sm text-red-300">
+          <p role="alert" className="rounded-lg bg-destructive/15 px-3 py-2 text-sm text-destructive">
             {error}
           </p>
         )}
         <button
           disabled={busy}
-          className="w-full rounded-lg bg-emerald-600 py-2.5 font-semibold hover:bg-emerald-500 disabled:opacity-60"
+          className="w-full rounded-lg bg-primary text-primary-foreground py-2.5 font-semibold hover:bg-primary/90 disabled:opacity-60"
         >
           {busy ? 'Un momento…' : isRegister ? 'Crear cuenta' : 'Entrar'}
         </button>
@@ -105,9 +105,9 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         
       </form>
 
-      <p className="mt-6 text-center text-sm text-zinc-400">
+      <p className="mt-6 text-center text-sm text-muted-foreground">
         {isRegister ? '¿Ya tienes cuenta? ' : '¿No tienes cuenta? '}
-        <Link href={isRegister ? '/login' : '/register'} className="text-emerald-400 hover:underline">
+        <Link href={isRegister ? '/login' : '/register'} className="text-primary hover:underline">
           {isRegister ? 'Inicia sesión' : 'Regístrate'}
         </Link>
       </p>

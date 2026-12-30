@@ -33,22 +33,22 @@ export function MusclesTab() {
     return list;
   }, [data, order]);
 
-  if (error) return <p className="mt-4 text-red-300">{error}</p>;
-  if (!data) return <p className="mt-4 text-zinc-400">Cargando…</p>;
+  if (error) return <p className="mt-4 text-destructive">{error}</p>;
+  if (!data) return <p className="mt-4 text-muted-foreground">Cargando…</p>;
 
   const weekTotal = data.muscles.reduce((acc, m) => acc + m.weekPoints, 0);
 
   return (
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-zinc-400">
-          Últimos 7 días: <b className="text-zinc-100">{fmt(weekTotal)}</b> series efectivas
+        <p className="text-sm text-muted-foreground">
+          Últimos 7 días: <b className="text-foreground">{fmt(weekTotal)}</b> series efectivas
         </p>
         <select
           value={order}
           onChange={(e) => setOrder(e.target.value as Order)}
           aria-label="Ordenar músculos"
-          className="rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1.5 text-sm"
+          className="rounded-lg border border-input bg-card px-2 py-1.5 text-sm"
         >
           <option value="points">Por puntos</option>
           <option value="neglected">Más descuidados</option>
@@ -59,7 +59,7 @@ export function MusclesTab() {
         {rows.map((m) => {
           const neglected = m.daysSince === null || m.daysSince >= 7;
           return (
-            <li key={m.muscle} className="rounded-xl border border-zinc-800 p-3">
+            <li key={m.muscle} className="rounded-xl border border-border bg-card p-3">
               <div className="flex items-center justify-between gap-3">
                 <p className="flex items-center gap-2 font-medium">
                   <i
@@ -68,31 +68,31 @@ export function MusclesTab() {
                   />
                   {MUSCLE_LABELS[m.muscle]}
                 </p>
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-muted-foreground">
                   {m.name} · {fmt(m.points)} pts
                 </p>
               </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded bg-zinc-800">
+              <div className="mt-2 h-1.5 overflow-hidden rounded bg-accent">
                 <div
                   className="h-full"
                   style={{ width: `${m.progress * 100}%`, background: LEVEL_COLORS[m.key] }}
                 />
               </div>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-muted-foreground/70">
                 {m.nextLevel ? `Faltan ${fmt(m.pointsToNext)} para ${m.nextLevel}` : 'Nivel máximo'}
               </p>
               <div className="mt-2 flex justify-between text-sm">
-                <span className={neglected ? 'text-amber-400' : 'text-zinc-300'}>
+                <span className={neglected ? 'text-gold' : 'text-foreground/80'}>
                   {since(m.daysSince)}
                 </span>
-                <span className="text-zinc-300">{fmt(m.weekPoints)} series (7 días)</span>
+                <span className="text-foreground/80">{fmt(m.weekPoints)} series (7 días)</span>
               </div>
             </li>
           );
         })}
       </ul>
 
-      <p className="mt-3 text-xs text-zinc-500">
+      <p className="mt-3 text-xs text-muted-foreground/70">
         Series efectivas: 1 por músculo principal y 0,5 por secundario. En ámbar, los músculos sin
         trabajar hace 7 días o más.
       </p>

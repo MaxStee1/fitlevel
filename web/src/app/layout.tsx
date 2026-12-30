@@ -25,13 +25,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#09090b',
+  themeColor: '#0d1117',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className={cn('dark font-sans', barlow.variable, barlowCondensed.variable)}>
-      <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
+      <body className="min-h-screen bg-background text-foreground antialiased">
         <PwaRegister />
         <AuthProvider>{children}</AuthProvider>
       </body>

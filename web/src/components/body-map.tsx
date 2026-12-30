@@ -63,7 +63,7 @@ export function BodyMap({ stats, selected, onSelect }: Props) {
           role="group"
           aria-label={view === 'front' ? 'Vista frontal' : 'Vista de espalda'}
         >
-          <g className="fill-zinc-800">
+          <g className="fill-accent">
             <circle cx="100" cy="30" r="17" />
             <rect x="92" y="44" width="16" height="18" rx="6" />
             <Half />
@@ -95,7 +95,7 @@ export function BodyMap({ stats, selected, onSelect }: Props) {
                 style={{ filter: glow }}
                 fill={color}
                 fillOpacity={level === 0 ? 0.6 : 1}
-                stroke={on ? '#ffffff' : '#09090b'}
+                stroke={on ? 'var(--foreground)' : 'var(--card)'}
                 strokeWidth={on ? 2 : 1}
                 strokeLinejoin="round"
               >
@@ -105,7 +105,7 @@ export function BodyMap({ stats, selected, onSelect }: Props) {
             );
           })}
 
-          <text x="100" y="368" textAnchor="middle" className="fill-zinc-500" fontSize="11">
+          <text x="100" y="368" textAnchor="middle" className="fill-muted-foreground" fontSize="11">
             {view === 'front' ? 'Frente' : 'Espalda'}
           </text>
         </svg>

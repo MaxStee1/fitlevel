@@ -12,7 +12,7 @@ export function WakeNotice({ after = 4000 }: { after?: number }) {
 
   if (!show) return null;
   return (
-    <p role="status" className="mt-3 text-center text-sm text-amber-300">
+    <p role="status" className="mt-3 text-center text-sm text-gold">
       Despertando el servidor… la primera visita tras un rato de inactividad puede tardar
       hasta un minuto.
     </p>

@@ -20,17 +20,17 @@ export default function RegistrarPage() {
       .catch(() => setError('No se pudo cargar el catálogo de ejercicios'));
   }, []);
 
-  if (error) return <p className="text-red-300">{error}</p>;
-  if (!exercises) return <p className="text-zinc-400">Cargando…</p>;
+  if (error) return <p className="text-destructive">{error}</p>;
+  if (!exercises) return <p className="text-muted-foreground">Cargando…</p>;
 
   const savedEx = saved ? exercises.find((x) => x.id === saved.exerciseId) : null;
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Registrar ejercicio</h1>
+      <h1 className="text-3xl font-semibold uppercase">Registrar ejercicio</h1>
 
       {saved && (
-        <p role="status" className="mt-4 rounded-lg bg-emerald-950 px-3 py-2 text-sm text-emerald-300">
+        <p role="status" className="mt-4 rounded-lg bg-primary/15 px-3 py-2 text-sm text-primary">
           ✅ Guardado: {saved.exerciseName} · {saved.sets}×{saved.reps} · {formatWeight(saved)}
           {savedEx && <> · {savedEx.primary.map((m) => MUSCLE_LABELS[m]).join(', ')}</>}
         </p>
@@ -59,7 +59,7 @@ export default function RegistrarPage() {
         ) : (
           <button
             onClick={() => setCreating(true)}
-            className="w-full rounded-lg border border-dashed border-zinc-700 py-2.5 text-zinc-300 hover:bg-zinc-900"
+            className="w-full rounded-lg border border-dashed border-input py-2.5 text-foreground/80 hover:bg-muted"
           >
             + Crear un ejercicio propio
           </button>

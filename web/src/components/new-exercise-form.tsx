@@ -8,7 +8,7 @@ import type { Exercise, Muscle } from '@/lib/types';
 
 const MUSCLES = Object.keys(MUSCLE_LABELS) as Muscle[];
 const field =
-  'mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 outline-none focus:border-emerald-500';
+  'mt-1 w-full rounded-lg border border-input bg-card px-3 py-2 outline-none focus:border-primary';
 
 export function NewExerciseForm({
   onCreated,
@@ -68,8 +68,8 @@ export function NewExerciseForm({
           onClick={() => toggle(m, role)}
           className={`rounded-full border px-3 py-1 text-sm ${
             list.includes(m)
-              ? 'border-emerald-500 bg-emerald-950 text-emerald-300'
-              : 'border-zinc-700 text-zinc-300 hover:bg-zinc-900'
+              ? 'border-primary bg-primary/15 text-primary'
+              : 'border-input text-foreground/80 hover:bg-muted'
           }`}
         >
           {MUSCLE_LABELS[m]}
@@ -79,41 +79,41 @@ export function NewExerciseForm({
   );
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-zinc-800 p-4">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-border bg-card p-4">
       <h2 className="font-semibold">Nuevo ejercicio</h2>
-      <label className="block text-sm text-zinc-400">
+      <label className="block text-sm text-muted-foreground">
         Nombre
         <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2}
           maxLength={60} className={field} />
       </label>
-      <label className="flex items-center gap-2 text-sm text-zinc-300">
+      <label className="flex items-center gap-2 text-sm text-foreground/80">
         <input type="checkbox" checked={perSide} onChange={(e) => setPerSide(e.target.checked)} />
         Suelo anotar el peso por brazo / mancuerna
       </label>
       <div>
-        <p className="text-sm text-zinc-400">Músculos principales</p>
+        <p className="text-sm text-muted-foreground">Músculos principales</p>
         {chips(primary, 'primary')}
       </div>
       <div>
-        <p className="text-sm text-zinc-400">Músculos secundarios (opcional)</p>
+        <p className="text-sm text-muted-foreground">Músculos secundarios (opcional)</p>
         {chips(secondary, 'secondary')}
       </div>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p role="alert" className="rounded-lg bg-destructive/15 px-3 py-2 text-sm text-destructive">
           {error}
         </p>
       )}
       <div className="flex gap-2">
         <button
           disabled={busy}
-          className="flex-1 rounded-lg bg-emerald-600 py-2.5 font-semibold hover:bg-emerald-500 disabled:opacity-60"
+          className="flex-1 rounded-lg bg-primary text-primary-foreground py-2.5 font-semibold hover:bg-primary/90 disabled:opacity-60"
         >
           {busy ? 'Creando…' : 'Crear ejercicio'}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-zinc-700 px-4 py-2.5 hover:bg-zinc-900"
+          className="rounded-lg border border-input px-4 py-2.5 hover:bg-muted"
         >
           Cancelar
         </button>

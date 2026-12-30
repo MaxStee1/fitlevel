@@ -32,7 +32,7 @@ function ExerciseCard({ s }: { s: ExerciseStat }) {
       : delta === 0
         ? 'Sin cambio'
         : `${delta > 0 ? '▲ +' : '▼ −'}${fmt(Math.abs(delta))} ${unit} desde ${shortDate(points[0].date)}`;
-  const badgeColor = delta > 0 ? 'text-emerald-400' : delta < 0 ? 'text-amber-400' : 'text-zinc-500';
+  const badgeColor = delta > 0 ? 'text-primary' : delta < 0 ? 'text-gold' : 'text-muted-foreground/70';
 
   const facts = [
     { label: 'Mejor peso', value: weighted ? `${fmt(s.bestWeightKg)} kg${s.perSide ? ' c/u' : ''}` : '—' },
@@ -42,7 +42,7 @@ function ExerciseCard({ s }: { s: ExerciseStat }) {
   ];
 
   return (
-    <li className="rounded-xl border border-zinc-800">
+    <li className="rounded-xl border border-border bg-card">
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
@@ -50,7 +50,7 @@ function ExerciseCard({ s }: { s: ExerciseStat }) {
       >
         <div>
           <p className="font-medium">{s.name}</p>
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-muted-foreground">
             {s.sessions} {s.sessions === 1 ? 'sesión' : 'sesiones'} · {s.totalSets} series
           </p>
         </div>
@@ -61,7 +61,7 @@ function ExerciseCard({ s }: { s: ExerciseStat }) {
       </button>
 
       {open && (
-        <div className="border-t border-zinc-800 p-4">
+        <div className="border-t border-border p-4">
           {metrics.length > 1 && (
             <div className="mb-3 flex gap-2">
               {metrics.map((m) => (
@@ -71,8 +71,8 @@ function ExerciseCard({ s }: { s: ExerciseStat }) {
                   onClick={() => setMetric(m)}
                   className={`rounded-full border px-3 py-1 text-sm ${
                     metric === m
-                      ? 'border-emerald-500 bg-emerald-950 text-emerald-300'
-                      : 'border-zinc-700 text-zinc-300 hover:bg-zinc-900'
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-input text-foreground/80 hover:bg-muted'
                   }`}
                 >
                   {LABEL[m]}
@@ -82,14 +82,14 @@ function ExerciseCard({ s }: { s: ExerciseStat }) {
           )}
           <LineChart points={points} unit={unit} />
           {points.length < 2 && (
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-muted-foreground/70">
               Registra este ejercicio otro día para ver su evolución.
             </p>
           )}
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
             {facts.map((f) => (
               <div key={f.label}>
-                <dt className="text-xs text-zinc-500">{f.label}</dt>
+                <dt className="text-xs text-muted-foreground/70">{f.label}</dt>
                 <dd className="font-medium">{f.value}</dd>
               </div>
             ))}
@@ -116,15 +116,15 @@ function ExercisesTab() {
     [stats, q],
   );
 
-  if (error) return <p className="text-red-300">{error}</p>;
-  if (!stats) return <p className="text-zinc-400">Cargando…</p>;
+  if (error) return <p className="text-destructive">{error}</p>;
+  if (!stats) return <p className="text-muted-foreground">Cargando…</p>;
 
   return (
     <>
       {stats.length === 0 ? (
-        <p className="mt-4 text-zinc-400">
+        <p className="mt-4 text-muted-foreground">
           Aún no hay datos.{' '}
-          <Link href="/registrar" className="text-emerald-400 hover:underline">
+          <Link href="/registrar" className="text-primary hover:underline">
             Registra tu primer ejercicio
           </Link>
           .
@@ -136,10 +136,10 @@ function ExercisesTab() {
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar ejercicio…"
             aria-label="Buscar ejercicio"
-            className="mt-4 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 outline-none focus:border-emerald-500"
+            className="mt-4 w-full rounded-lg border border-input bg-card px-3 py-2 outline-none focus:border-primary"
           />
           {visible.length === 0 ? (
-            <p className="mt-4 text-zinc-500">Ningún ejercicio coincide con la búsqueda.</p>
+            <p className="mt-4 text-muted-foreground/70">Ningún ejercicio coincide con la búsqueda.</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {visible.map((s) => (
@@ -158,8 +158,8 @@ export default function ProgresoPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Progreso</h1>
-      <div role="tablist" className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-zinc-900 p-1">
+      <h1 className="text-3xl font-semibold uppercase">Progreso</h1>
+      <div role="tablist" className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-card p-1">
         {(['ejercicios', 'musculos'] as const).map((t) => (
           <button
             key={t}
@@ -167,7 +167,7 @@ export default function ProgresoPage() {
             aria-selected={tab === t}
             onClick={() => setTab(t)}
             className={`rounded-md py-2 text-sm font-medium ${
-              tab === t ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+              tab === t ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {t === 'ejercicios' ? 'Ejercicios' : 'Músculos'}

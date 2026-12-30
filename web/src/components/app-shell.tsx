@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if (loading || !user) {
     return (
-      <main className="grid min-h-screen place-items-center px-4 text-center text-zinc-400">
+      <main className="grid min-h-screen place-items-center px-4 text-center text-muted-foreground">
         <div>
           Cargando…
           <WakeNotice />
@@ -38,12 +38,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     <>
       <header className="mx-auto flex max-w-2xl items-center justify-between px-4 pt-4">
         <span className="font-bold">FitLevel</span>
-        <button onClick={() => logout()} className="text-sm text-zinc-400 hover:text-zinc-200">
+        <button onClick={() => logout()} className="text-sm text-muted-foreground hover:text-foreground">
           Cerrar sesión
         </button>
       </header>
       <div className="mx-auto max-w-2xl px-4 pb-24 pt-6">{children}</div>
-      <nav className="fixed inset-x-0 bottom-0 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur">
+      <nav className="fixed inset-x-0 bottom-0 border-t border-border bg-background/95 backdrop-blur">
         <div className="mx-auto flex max-w-2xl">
           {items.map((i) => {
             const active = pathname === i.href;
@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={i.href}
                 href={i.href}
                 className={`flex-1 py-3 text-center text-sm ${
-                  active ? 'font-semibold text-emerald-400' : 'text-zinc-400 hover:text-zinc-200'
+                  active ? 'font-semibold text-primary' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {i.label}
