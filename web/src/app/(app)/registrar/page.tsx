@@ -6,6 +6,8 @@ import { NewExerciseForm } from '@/components/new-exercise-form';
 import { api } from '@/lib/api';
 import { MUSCLE_LABELS, formatWeight } from '@/lib/types';
 import type { Entry, Exercise } from '@/lib/types';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function RegistrarPage() {
   const [exercises, setExercises] = useState<Exercise[] | null>(null);
@@ -57,12 +59,14 @@ export default function RegistrarPage() {
             }}
           />
         ) : (
-          <button
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full border-dashed"
             onClick={() => setCreating(true)}
-            className="w-full rounded-lg border border-dashed border-input py-2.5 text-foreground/80 hover:bg-muted"
           >
-            + Crear un ejercicio propio
-          </button>
+            <Plus /> Crear un ejercicio propio
+          </Button>
         )}
       </div>
     </>
