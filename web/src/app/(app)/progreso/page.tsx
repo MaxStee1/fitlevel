@@ -7,6 +7,9 @@ import { api } from '@/lib/api';
 import { fmt, shortDate } from '@/lib/types';
 import type { ExerciseDay, ExerciseStat } from '@/lib/types';
 import { MusclesTab } from '@/components/muscles-tab';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 type Metric = 'weight' | 'reps' | 'volume';
 const LABEL: Record<Metric, string> = { weight: 'Peso', reps: 'Repeticiones', volume: 'Volumen' };
@@ -65,18 +68,15 @@ function ExerciseCard({ s }: { s: ExerciseStat }) {
           {metrics.length > 1 && (
             <div className="mb-3 flex gap-2">
               {metrics.map((m) => (
-                <button
+                <Button
                   key={m}
+                  size="sm"
+                  variant={metric === m ? 'default' : 'outline'}
                   aria-pressed={metric === m}
                   onClick={() => setMetric(m)}
-                  className={`rounded-full border px-3 py-1 text-sm ${
-                    metric === m
-                      ? 'border-primary bg-primary/15 text-primary'
-                      : 'border-input text-foreground/80 hover:bg-muted'
-                  }`}
                 >
                   {LABEL[m]}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -131,12 +131,12 @@ function ExercisesTab() {
         </p>
       ) : (
         <>
-          <input
+          <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar ejercicio…"
             aria-label="Buscar ejercicio"
-            className="mt-4 w-full rounded-lg border border-input bg-card px-3 py-2 outline-none focus:border-primary"
+            className="mt-4"
           />
           {visible.length === 0 ? (
             <p className="mt-4 text-muted-foreground/70">Ningún ejercicio coincide con la búsqueda.</p>
@@ -159,21 +159,20 @@ export default function ProgresoPage() {
   return (
     <>
       <h1 className="text-3xl font-semibold uppercase">Progreso</h1>
-      <div role="tablist" className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-card p-1">
-        {(['ejercicios', 'musculos'] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`rounded-md py-2 text-sm font-medium ${
-              tab === t ? 'bg-accent text-foreground' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            {t === 'ejercicios' ? 'Ejercicios' : 'Músculos'}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(v as 'ejercicios' | 'musculos')}
+        className="mt-4"
+      >
+        <TabsList className="w-full">
+          <TabsTrigger value="ejercicios" className="flex-1">
+            Ejercicios
+          </TabsTrigger>
+          <TabsTrigger value="musculos" className="flex-1">
+            Músculos
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
       <div>{tab === 'ejercicios' ? <ExercisesTab /> : <MusclesTab />}</div>
     </>
   );

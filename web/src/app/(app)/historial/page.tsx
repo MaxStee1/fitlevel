@@ -1,8 +1,11 @@
 'use client';
 
+import { Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { EntryForm } from '@/components/entry-form';
+import { Button } from '@/components/ui/button';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { api } from '@/lib/api';
 import { formatWeight } from '@/lib/types';
 import type { Entry, Exercise } from '@/lib/types';
@@ -55,7 +58,9 @@ export default function HistorialPage() {
     <>
       <h1 className="text-3xl font-semibold uppercase">Historial</h1>
 
-      {error && <p className="mt-3 rounded-lg bg-destructive/15 px-3 py-2 text-sm text-destructive">{error}</p>}
+      {error && (
+        <p className="mt-3 rounded-lg bg-destructive/15 px-3 py-2 text-sm text-destructive">{error}</p>
+      )}
 
       {entries.length === 0 ? (
         <p className="mt-4 text-muted-foreground">
@@ -67,19 +72,20 @@ export default function HistorialPage() {
         </p>
       ) : (
         <>
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="mt-4 w-full rounded-lg border border-input bg-card px-3 py-2"
-            aria-label="Filtrar por ejercicio"
-          >
-            <option value="">Todos los ejercicios</option>
-            {used.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
+          <div className="mt-4">
+            <NativeSelect
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              aria-label="Filtrar por ejercicio"
+            >
+              <NativeSelectOption value="">Todos los ejercicios</NativeSelectOption>
+              {used.map((x) => (
+                <NativeSelectOption key={x.id} value={x.id}>
+                  {x.name}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
 
           <div className="mt-6 space-y-6">
             {dates.map((d) => (
@@ -87,7 +93,7 @@ export default function HistorialPage() {
                 <h2 className="text-sm font-semibold capitalize text-muted-foreground">{dayLabel(d)}</h2>
                 <ul className="mt-2 space-y-2">
                   {groups[d].map((e) => (
-                    <li key={e.id} className="rounded-xl border border-border bg-card p-3">
+                    <li key={e.id} className="rounded-2xl border border-border bg-card p-3">
                       {editing === e.id ? (
                         <EntryForm
                           exercises={exercises}
@@ -111,13 +117,24 @@ export default function HistorialPage() {
                             </p>
                             {e.note && <p className="mt-1 text-xs text-muted-foreground/70">{e.note}</p>}
                           </div>
-                          <div className="flex shrink-0 gap-3 text-sm">
-                            <button onClick={() => setEditing(e.id)} className="text-primary hover:underline">
-                              Editar
-                            </button>
-                            <button onClick={() => remove(e)} className="text-destructive hover:underline">
-                              Eliminar
-                            </button>
+                          <div className="flex shrink-0 gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Editar ${e.exerciseName}`}
+                              onClick={() => setEditing(e.id)}
+                            >
+                              <Pencil />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Eliminar ${e.exerciseName}`}
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => remove(e)}
+                            >
+                              <Trash2 />
+                            </Button>
                           </div>
                         </div>
                       )}

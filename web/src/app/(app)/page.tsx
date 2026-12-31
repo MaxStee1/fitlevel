@@ -9,6 +9,7 @@ import { LEVEL_COLORS, MUSCLE_LABELS, fmt, formatWeight } from '@/lib/types';
 import type {
   Entry, Exercise, Muscle, MuscleStat, MusclesResponse, Overview,
 } from '@/lib/types';
+import { Badge } from '@/components/ui/badge';
 
 const WEEKLY_GOAL = 4;
 const today = () => new Date().toLocaleDateString('sv');
@@ -131,12 +132,9 @@ export default function Dashboard() {
                   ✕
                 </button>
                 <b>{MUSCLE_LABELS[sel.muscle]}</b>{' '}
-                <span
-                  className="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold text-background"
-                  style={{ background: LEVEL_COLORS[sel.key] }}
-                >
+                <Badge className="ml-1 text-background" style={{ background: LEVEL_COLORS[sel.key] }}>
                   {sel.name}
-                </span>
+                </Badge>
               </p>
               <p className="text-muted-foreground">
                 {fmt(sel.points)} pts ·{' '}
