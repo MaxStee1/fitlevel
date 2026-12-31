@@ -14,10 +14,10 @@ datasource db {
 
 enum Muscle {
   PECHO
-  HOMBROS
+  HOMBROS // en desuso, se reemplaza por los deltoides
   BICEPS
   TRICEPS
-  ANTEBRAZO
+  ANTEBRAZO // en desuso, se reemplaza por interno y externo
   TRAPECIO
   DORSAL
   LUMBAR
@@ -26,6 +26,16 @@ enum Muscle {
   CUADRICEPS
   ISQUIOS
   GEMELOS
+  DELTOIDE_FRONTAL
+  DELTOIDE_LATERAL
+  DELTOIDE_POSTERIOR
+  ANTEBRAZO_INTERNO
+  ANTEBRAZO_EXTERNO
+  ESPALDA_MEDIA
+  OBLICUOS
+  ADUCTORES
+  GLUTEO_MEDIO
+  TIBIAL
 }
 
 enum MuscleRole {

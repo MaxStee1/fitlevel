@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { Muscle } from '../generated/prisma/enums.js';
+import type { Muscle } from '../generated/prisma/enums.js';
 import { LEVELS, levelFor } from './levels';
+import { ACTIVE_MUSCLES } from '../training/muscles';
 
-const MUSCLES = Object.values(Muscle);
+const MUSCLES = ACTIVE_MUSCLES;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const addDays = (s: string, n: number) => {
   const d = new Date(`${s}T00:00:00Z`);
@@ -64,6 +65,7 @@ export class StatsService {
     >;
 
     for (const l of links) {
+      if (!(l.muscle in points)) continue;
       const weight = l.role === 'PRIMARY' ? 1 : 0.5;
       points[l.muscle] += (sets.get(l.exerciseId) ?? 0) * weight;
       week[l.muscle] += (recentSets.get(l.exerciseId) ?? 0) * weight;

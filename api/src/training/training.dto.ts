@@ -18,9 +18,10 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { Muscle } from '../generated/prisma/enums.js';
+import type { Muscle } from '../generated/prisma/enums.js';
+import { ACTIVE_MUSCLES } from './muscles';
 
-const MUSCLES = Object.values(Muscle);
+const MUSCLES = ACTIVE_MUSCLES;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
