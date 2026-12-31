@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
-import { LEVEL_COLORS, MUSCLE_LABELS, fmt } from '@/lib/types';
+import { LEVEL_COLORS, MUSCLE_LABELS, fmt, levelCardStyle } from '@/lib/types';
 import type { MusclesResponse } from '@/lib/types';
 
 type Order = 'points' | 'neglected';
@@ -59,7 +59,7 @@ export function MusclesTab() {
         {rows.map((m) => {
           const neglected = m.daysSince === null || m.daysSince >= 7;
           return (
-            <li key={m.muscle} className="rounded-xl border border-border bg-card p-3">
+            <li key={m.muscle} className="rounded-xl border border-border bg-card p-3" style={levelCardStyle(m.level, m.key)}>
               <div className="flex items-center justify-between gap-3">
                 <p className="flex items-center gap-2 font-medium">
                   <i

@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 export const MUSCLE_LABELS = {
   PECHO: 'Pecho',
   HOMBROS: 'Hombros',
@@ -100,3 +102,10 @@ export type ExerciseStat = {
 
 export const shortDate = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' });
+
+export function levelCardStyle(level: number, key: string): CSSProperties {
+  const color = LEVEL_COLORS[key];
+  if (level >= 4) return { borderColor: color, boxShadow: `0 0 22px -10px ${color}` };
+  if (level >= 1) return { borderColor: `${color}55` };
+  return {};
+}
